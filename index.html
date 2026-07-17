@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ti">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 ቴሌኮም ዓማዊል ዳታ መድለዪ (Server-Side Performance)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #F8F9FA; /* Light Mode Background */
+            margin: 0;
+            padding: 20px;
+            color: #1C1C1C; /* Dark Text for readability */
+        }
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: #FFFFFF; /* Pure White Container */
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid #e0e0e0;
+        }
+        h1 { color: #00AB4E; text-align: center; margin-bottom: 5px; } /* Ethio Green Haze */
+        .subtitle { text-align: center; color: #666666; margin-bottom: 25px; font-size: 14px; }
+        
+        /* Ethio Telecom Header Logo */
+        .ethio-header {
+            display: flex;
+            align-items: center;
+            background-color: #FFFFFF;
+            padding: 5px 20px; /* ፓዲንጉ ስለቀነሰ ነጩ ክፍል አይሰፋም */
+            margin: -25px -25px 25px -25px;
+            border-radius: 12px 12px 0 0;
+            border-bottom: 4px solid #00AB4E; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .ethio-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+        .logo-text .eng {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1B9AD6; /* Ethio Blue */
+            text-transform: lowercase; /* ethio telecom brand styling */
+        }
+        .logo-text .amh {
+            font-size: 14px;
+            color: #00AB4E; /* Ethio Green */
+            font-weight: bold;
+        }
+        
+        .form-section {
+            background: #F8F9FA; /* Light Gray Cards */
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border: 1px solid #e0e0e0;
+        }
+        .form-section h3 { margin-top: 0; color: #00AB4E; } /* Ethio Green */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        input, textarea, button {
+            padding: 10px 15px;
+            font-size: 14px;
+            border-radius: 6px;
+            border: 1px solid #ced4da;
+            background-color: #FFFFFF;
+            color: #1C1C1C;
+            box-sizing: border-box;
+        }
+        input:focus, textarea:focus { border-color: #1B9AD6; outline: none; } /* Ethio Blue focus */
+        
+        .bulk-area {
+            width: 100%;
+            height: 150px;
+            margin-bottom: 10px;
+            font-family: monospace;
+            font-size: 13px;
+            background-color: #FFFFFF;
+            border: 1px solid #ced4da;
+        }
+        
+        .btn-add { background-color: #00AB4E; color: #FFFFFF; font-weight: bold; cursor: pointer; border: none; } /* Ethio Green */
+        .btn-add:hover { background-color: #008a3d; }
+        .btn-bulk { background-color: #1B9AD6; color: #FFFFFF; font-weight: bold; cursor: pointer; border: none; } /* Ethio Blue */
+        .btn-bulk:hover { background-color: #147aaf; }
+
+        /* Search Layout Impovement */
+        .search-container { display: flex; gap: 10px; margin-bottom: 10px; }
+        .search-box { flex: 1; padding: 14px 20px; font-size: 16px; background-color: #FFFFFF; border: 2px solid #ced4da; color: #1C1C1C; }
+        .btn-search { background-color: #1B9AD6; color: #FFFFFF; font-weight: bold; cursor: pointer; border: none; padding: 0 25px; font-size: 16px; } /* Ethio Blue */
+        .btn-search:hover { background-color: #147aaf; }
+        .btn-clear { background-color: #e9ecef; color: #1C1C1C; cursor: pointer; border: 1px solid #ced4da; padding: 0 15px; }
+
+        .counter { font-size: 14px; color: #1C1C1C; margin-bottom: 15px; font-weight: bold; }
+
+        .table-responsive { overflow-x: auto; width: 100%; border-radius: 8px; }
+        .html-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11px; }
+        .html-table th { background-color: #00AB4E; color: #FFFFFF; padding: 10px 5px; text-align: left; font-weight: bold; } /* Ethio Green */
+        .html-table td { padding: 8px 8px; border-bottom: 1px solid #dee2e6; background-color: #FFFFFF; color: #1C1C1C; }
+        .html-table tbody tr:nth-of-type(even) td { background-color: #F8F9FA; }
+        .html-table tbody tr:hover td { background-color: #e9ecef; }
+        
+        .dropdown { position: relative; display: inline-block; }
+        .dropbtn { background: none; border: none; color: #666666; font-size: 18px; cursor: pointer; padding: 0 5px; }
+        .dropbtn:hover { color: #1B9AD6; } /* Ethio Blue */
+        .dropdown-content {
+            display: none; position: absolute; right: 0; background-color: #FFFFFF;
+            min-width: 110px; box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.1); z-index: 1;
+            border-radius: 4px; border: 1px solid #ced4da;
+        }
+        .dropdown-content button {
+            background: none; border: none; padding: 8px 12px;
+            width: 100%; text-align: left; cursor: pointer; font-weight: bold; color: #1C1C1C;
+        }
+        .dropdown-content .btn-edit-opt { color: #1B9AD6; } /* Ethio Blue */
+        .dropdown-content .btn-delete-opt { color: #dc3545; } /* Light mode red */
+        .dropdown-content button:hover { background-color: #F8F9FA; }
+        .show { display: block; }
+        
+        .no-result { display: none; color: #dc3545; font-weight: bold; text-align: center; padding: 30px; }
+        .msg-text { color: #d39e00; font-size: 12px; font-style: italic; } /* Adjusted yellow for light mode */
+        .loading { text-align: center; color: #00AB4E; font-weight: bold; padding: 10px; font-size: 16px; } /* Ethio Green */
+
+        .modal {
+            display: none; position: fixed; z-index: 100; left: 0; top: 0;
+            width: 100%; height: 100%; background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: #FFFFFF; margin: 5% auto; padding: 25px;
+            border: 1px solid #00AB4E; width: 80%; max-width: 800px; border-radius: 10px; /* Ethio Green */
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px; }
+        .btn-save-edit { background-color: #00AB4E; color: #FFFFFF; font-weight: bold; border: none; cursor: pointer;} /* Ethio Green */
+        .btn-close-modal { background-color: #e9ecef; color: #1C1C1C; border: 1px solid #ced4da; cursor: pointer; }
+
+        /* Login Overlay */
+        #loginOverlay {
+            position: fixed; z-index: 200; left: 0; top: 0; width: 100%; height: 100%;
+            background-color: #F8F9FA; display: flex; align-items: center; justify-content: center;
+        }
+        .login-box {
+            background: #FFFFFF; padding: 35px 30px; border-radius: 12px;
+            border: 1px solid #00AB4E; width: 90%; max-width: 320px; text-align: center; /* Ethio Green */
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .login-box h2 { color: #00AB4E; margin-top: 0; } /* Ethio Green */
+        #loginPassword { width: 100%; margin-bottom: 12px; text-align: center; }
+        .btn-login { background-color: #1B9AD6; color: #FFFFFF; font-weight: bold; border: none; cursor: pointer; width: 100%; } /* Ethio Blue */
+        .login-error { color: #dc3545; font-size: 13px; min-height: 18px; margin-top: 8px; font-weight: bold; }
+        #appContainer { display: none; }
+
+        /* Right-side Settings Dashboard */
+        .gear-btn {
+            display: none;
+            position: fixed; top: 18px; right: 18px; z-index: 150;
+            width: 44px; height: 44px; border-radius: 50%;
+            background-color: #FFFFFF; color: #00AB4E; border: 1px solid #00AB4E; /* Ethio Green */
+            font-size: 18px; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .gear-btn:hover { background-color: #00AB4E; color: #FFFFFF; }
+
+        .side-panel {
+            position: fixed; top: 0; right: -340px; width: 320px; height: 100%;
+            background-color: #FFFFFF; border-left: 1px solid #e0e0e0; z-index: 149;
+            box-shadow: -6px 0 20px rgba(0,0,0,0.1); transition: right 0.25s ease;
+            overflow-y: auto; padding: 70px 20px 20px 20px; box-sizing: border-box;
+        }
+        .side-panel.open { right: 0; }
+        .side-panel h3 { color: #00AB4E; margin-top: 0; font-size: 16px; border-bottom: 1px solid #e0e0e0; padding-bottom: 8px; } /* Ethio Green */
+        .side-panel-section { margin-bottom: 30px; }
+        .side-panel input { width: 100%; margin-bottom: 8px; }
+        .btn-panel-save { background-color: #00AB4E; color: #FFFFFF; font-weight: bold; cursor: pointer; border: none; width: 100%; } /* Ethio Green */
+        .btn-panel-save:hover { background-color: #008a3d; }
+        .panel-note { font-size: 12px; color: #666666; margin-top: 6px; line-height: 1.5; }
+        .side-panel-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.3); z-index: 148;
+        }
+        .side-panel-overlay.open { display: block; }
+
+        .about-box {
+            font-size: 12.5px; color: #1C1C1C; line-height: 1.7;
+        }
+        .about-box b { color: #00AB4E; } /* Ethio Green */
+
+        .app-footer {
+            text-align: center; color: #666666; font-size: 12px; margin-top: 25px;
+            padding-top: 15px; border-top: 1px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+
+<div id="loginOverlay">
+    <div class="login-box">
+        <h2>🔒 ግባ (Login)</h2>
+        <input type="password" id="loginPassword" placeholder="ፓስወርድ ያስገቡ (Enter password)">
+        <button class="btn-login" onclick="attemptLogin()">ግባ (Login)</button>
+        <div class="login-error" id="loginError"></div>
+    </div>
+</div>
+
+    <button class="gear-btn" id="gearBtn" onclick="toggleSidePanel()" title="ማስተካከያ / Settings">⚙️</button>
+    <div class="side-panel-overlay" id="sidePanelOverlay" onclick="toggleSidePanel()"></div>
+    <div class="side-panel" id="sidePanel">
+        <div class="side-panel-section">
+            <h3>🔑 የሓላፊ ፓስወርድ ቀይር (Change Manager Password)</h3>
+            <input type="password" id="currentManagerPw" placeholder="ናይ ሕጂ ፓስወርድ (Current password)">
+            <input type="password" id="newManagerPw" placeholder="ሓድሽ ፓስወርድ (New password)">
+            <input type="password" id="confirmManagerPw" placeholder="ሓድሽ ፓስወርድ ደግም (Confirm new password)">
+            <button class="btn-panel-save" onclick="changeManagerPassword()">💾 ፓስወርድ ኣቐይር (Save)</button>
+            <div class="panel-note">ኣገዳሲ፦ እዚ ፓስወርድ እዚ ኣብ ዓሚል ምስራዝ (Delete) ጥራይ ዝውዕል ናይ ሓላፊ ፍቓድ እዩ፣ ካብ ናይ ምእታው (Login) ፓስወርድ ዝተፈለየ እዩ።</div>
+        </div>
+        <div class="side-panel-section">
+            <h3>ℹ️ ስለ አፕሊኬሽኑ (About)</h3>
+            <div class="about-box">
+                <b>ቴሌኮም ዓማዊል ዳታ መድለዪ</b> ናይ ደንበኛታት ኔትወርክ ትካላዊ ሓበሬታ (Order No, Service No, IP/VLAN, Terminal Box, ወዘተ) ብጽሬትን ብቕልጣፈን ንምምዝጋብ፣ ንምድላይን ንምእራምን ዝተሰርሐ መሳርሒ እዩ።<br><br>
+                ዳታ ብቀጥታ ናብ Google Sheets ብድሕንነት (password-protected) ይቕመጥ፣ ፍለጋ ኸኣ ብሰርቨር ሳይድ ስለ ዝካየድ ንብዙሕ ሺሕ ዳታ እውን ቅልጡፍ ይኸውን።<br><br>
+                <strong>Adwa tele</strong><br>
+                Version 1.0 &middot; Built for internal telecom operations use.
+            </div>
+        </div>
+    </div>
+
+<div class="container" id="appContainer">
+    <!-- Ethio Telecom Brand Header - Negative Margin Cutting -->
+    <header class="ethio-header" style="display: flex; align-items: center; background-color: #FFFFFF; padding: 0px 20px; margin: -25px -25px 25px -25px; border-radius: 12px 12px 0 0; border-bottom: 4px solid #00AB4E; box-shadow: 0 4px 6px rgba(0,0,0,0.05); height: 80px; overflow: hidden; box-sizing: border-box;">
+    <div class="ethio-logo" style="display: flex; align-items: center; height: 100%;">
+        <!-- ምስሉ ወደ ጽሑፍ ስለተቀየረ የትም ቦታ ቢወሰድ አይጠፋም -->
+        <img src="data:image/png;base64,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" alt="ethio telecom logo" style="height: 130px; width: auto; object-fit: contain;">
+    </div>
+</header>
+
+    <h1>🔍 ቴሌኮም ዓድዋ ዓማዊል ዳታ መድለዪ (Telecom)</h1>
+    <div class="subtitle">Google Sheets Server-Side Engine - High Performance Mode</div>
+    <div id="loadingStatus" class="loading" style="display:none;">⏳ መረጃው ከክላውድ ላይ በፍጥነት እየመጣ ነው...</div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="form-section">
+            <h3>📥 ሓደ ዓሚል መዝግብ</h3>
+            <div class="form-grid">
+                <input type="text" id="newOrderNo" placeholder="Order No">
+                <input type="text" id="newName" placeholder="ሽም ዓሚል *">
+                <input type="text" id="newService" placeholder="ሰርቪስ ቁጽሪ">
+                <input type="text" id="newMsag" placeholder="MSAG / Dislam">
+                <input type="text" id="newWanIp" placeholder="Wan IP">
+                <input type="text" id="newVlan" placeholder="VLAN">
+                <input type="text" id="newLanIp" placeholder="Lan IP">
+                <input type="text" id="newPublicIp" placeholder="Public IP">
+                <input type="text" id="newTerminal" placeholder="Terminal Box">
+                <input type="text" id="newPort" placeholder="Port">
+                <input type="text" id="newCompletedBy" placeholder="Completed by">
+                <input type="text" id="newCompletedDate" placeholder="Completed Date">
+                <input type="text" id="newRemark" placeholder="Remark">
+                <input type="text" id="newPhone" placeholder="Phone Number">
+            </div>
+            <button class="btn-add" onclick="addCustomer()">➕ ኣብዚ መዝግብ</button>
+        </div>
+
+        <div class="form-section">
+            <h3>📋 ጅምላ ምምዝጋብ (Bulk Copy & Paste ካብ Excel)</h3>
+            <p style="margin:0 0 10px 0; font-size:12px; color:#66;">ካብ Excel ላይ 14ቱንም ዓምዶች ሙሉ በሙሉ መርጠህ እዚህ ሳጥን ውስጥ ፔስት አድርገው።</p>
+            <textarea id="bulkInput" class="bulk-area" placeholder="ORD001&#9;Abebe Hagos..."></textarea>
+            <button class="btn-bulk" onclick="addBulkCustomers()">⚡ ጅምላ መዝግብ (Bulk Save)</button>
+        </div>
+    </div>
+
+    <div class="search-container">
+        <input type="text" id="searchInput" class="search-box" placeholder="የደንበኛ ስም፣ ስልክ፣ ቴርሚናል ወይም አይፒ ያስገቡ እና 'ፈልግ' ን ይጫኑ...">
+        <button class="btn-search" onclick="searchCustomerServer()">🔍 ፈልግ</button>
+        <button class="btn-clear" onclick="clearSearch()">🔄 አድስ</button>
+    </div>
+    
+    <div class="counter" id="recordCount">የተገኙ መረጃዎች፦ 0</div>
+
+    <div class="table-responsive">
+        <table class="html-table" id="customerTable">
+            <thead>
+                <tr>
+                    <th>Order No</th>
+                    <th>Customer Name</th>
+                    <th>Service Number</th>
+                    <th>MSAG / Dislam</th>
+                    <th>Wan IP</th>
+                    <th>Vlan</th>
+                    <th>Lan IP</th>
+                    <th>Public IP</th>
+                    <th>Terminal Box</th>
+                    <th>Port</th>
+                    <th>Completed by</th>
+                    <th>Completed date</th>
+                    <th>Remark</th>
+                    <th>Phone Number</th>
+                    <th>መማረጺ</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+            </tbody>
+        </table>
+    </div>
+
+    <div class="no-result" id="noResult">❌ ይቕሬታ፣ ዝተደለየ ዓሚል ኣይተረኽበን!</div>
+
+    <div class="app-footer">
+        🔍 ቴሌኮም ዓማዊል ዳታ መድለዪ — ደሕንነቱ ዝተሓለወ Server-Side Customer Data Management System, powered by Google Sheets. ⚙️ ን ተወሳኺ ማስተካከያ ላይ ይጫኑ።
+    </div>
+</div>
+
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <h3 style="color:#00AB4E; margin-top:0;">✏️ የደንበኛ መረጃ ማስተካከያ</h3>
+        <input type="hidden" id="editRowNum">
+        <div class="form-grid">
+            <div><label style="font-size:12px; color:#1C1C1C;">Order No</label><input type="text" id="editOrderNo"></div>
+            <div><label style="font-size:12px; color:#1C1C1C;">Customer Name *</label><input type="text" id="editName"></div>
+            <div><label style="font-size:12px; color:#1C1C1C;">Service Number</label><input type="text" id="editService"></div>
+            <div><label style="font-size:12px; color:#1C1C1C;">MSAG / Dislam</label><input type="text" id="editMsag"></div>
+            <div><label style="font-size:12px; color:#1C1C1C;">Wan IP</label><input type="text" id="editWanIp"></div>
+            <div><label style="font-size:12px; color:#1C1C1C;">VLAN</label><input type="text" id="editVlan"></div>
+            <div><label style="font-size:12px; color:#1C1C1C;">Lan IP</label><input type="text" id="editLanIp"></div>
+            <div><label style="font-size:12px; color:#1C1C1C;">Public IP</label><input type="text" id="editPublicIp"></div>
+            <div><label style="font-size:12px; color:#1C1C1C;">Terminal Box</label><input type="text" id="editTerminal"></div>
+            <div><label style="font-size:12px; color:#1C1C1C;">Port</label><input type="text" id="editPort"></div>
+            <div><label style="font-size:12px; color:#1C1C1C;">Completed by</label><input type="text" id="editCompletedBy"></div>
+            <div><label style="font-size:12px; color:#1C1C1C;">Completed Date</label><input type="text" id="editCompletedDate"></div>
+            <div><label style="font-size:12px; color:#1C1C1C;">Remark</label><input type="text" id="editRemark"></div>
+            <div><label style="font-size:12px; color:#1C1C1C;">Phone Number</label><input type="text" id="editPhone"></div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-close-modal" onclick="closeEditModal()">ሰርዝ (Cancel)</button>
+            <button class="btn-save-edit" onclick="saveCustomerEdit()">💾 አስቀምጥ (Save Changes)</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ያንተ መገኛ Google Script API ሊንክ
+    const API_URL = "https://script.google.com/macros/s/AKfycbxXp3fAepAhwoD7aP-F2g6vYeRO54359nLpaiSHgPvCHXpTA4vym4JbthAfUNyKSV42EA/exec";
+
+    // ⚡ የድህረ ገጹ ትክክለኛ ፓስወርድ (Google Web App / Apps Script ላይ ካስቀመጥከው "tele2226" ጋር አንድ አይነት መሆን አለበት)
+    const VALID_SITE_PASSWORD = "tele2226";
+
+    let SITE_PASSWORD = "";
+    let customerData = [];
+    const tableBody = document.getElementById('tableBody');
+
+    // ⚡ ናይ ሓላፊ (Manager) ፓስወርድ፦ ዓሚል ንምስራዝ ጥራይ ዝጥቀመሉ፣ ኣብ ብራውዘር ተቐሚጡ ይነብር (localStorage)
+    let MANAGER_PASSWORD = localStorage.getItem('managerPassword') || 'admin123';
+
+    function toggleSidePanel() {
+        document.getElementById('sidePanel').classList.toggle('open');
+        document.getElementById('sidePanelOverlay').classList.toggle('open');
+    }
+
+    function changeManagerPassword() {
+        let current = document.getElementById('currentManagerPw').value;
+        let next = document.getElementById('newManagerPw').value;
+        let confirmPw = document.getElementById('confirmManagerPw').value;
+
+        if (current !== MANAGER_PASSWORD) {
+            return alert("❌ ናይ ሕጂ ፓስወርድ ግጉይ እዩ!");
+        }
+        if (next.trim() === "") {
+            return alert("❌ ሓድሽ ፓስወርድ ባዶ ክኸውን ኣይክእልን!");
+        }
+        if (next !== confirmPw) {
+            return alert("❌ ሓድሽ ፓስወርድ ኣይተሰማምዑን (mismatch)!");
+        }
+
+        MANAGER_PASSWORD = next;
+        localStorage.setItem('managerPassword', MANAGER_PASSWORD);
+
+        document.getElementById('currentManagerPw').value = "";
+        document.getElementById('newManagerPw').value = "";
+        document.getElementById('confirmManagerPw').value = "";
+
+        alert("✅ ናይ ሓላፊ ፓስወርድ ብዓወት ተቐይሩ!");
+        toggleSidePanel();
+    }
+
+    // 🔒 የተሻሻለው የፓስወርድ ማረጋገጫ (ከስህተት መከላከያ ጋር)
+    function attemptLogin() {
+        let pw = document.getElementById('loginPassword').value.trim();
+        let errorDiv = document.getElementById('loginError');
+
+        if (pw === "") {
+            errorDiv.innerText = "እባክዎ ፓስወርድ ያስገቡ!";
+            return;
+        }
+
+        // ⚡ ጥብቅ ማረጋገጫ፦ ከትክክለኛው "tele2226" ጋር ካልተገጣጠመ በፍጹም አያሳልፍም
+        if (pw !== VALID_SITE_PASSWORD) {
+            errorDiv.innerText = "❌ የተሳሳተ ፓስወርድ ነው! እባክዎ እንደገና ይሞክሩ።";
+            document.getElementById('loginPassword').value = ""; // ሳጥኑን ባዶ ማድረግ
+            return;
+        }
+
+        // ፓስወርዱ ትክክል ከሆነ ብቻ ይከፍታል
+        errorDiv.innerText = "";
+        SITE_PASSWORD = pw;
+        document.getElementById('loginOverlay').style.display = "none";
+        document.getElementById('appContainer').style.display = "block";
+        document.getElementById('gearBtn').style.display = "flex";
+        document.getElementById('gearBtn').style.alignItems = "center";
+        document.getElementById('gearBtn').style.justifyContent = "center";
+        loadTableData();
+    }
+
+    document.getElementById('loginPassword').addEventListener('keyup', function (event) {
+        if (event.key === 'Enter') attemptLogin();
+    });
+
+    // ⚡ ገጹ መጀመሪያ ሲከፈት የመጨረሻዎቹን 30 የቅርብ ጊዜ መረጃዎች ብቻ በፍጥነት ይጭናል (አፑ ስታክ እንዳይል)
+    async function loadTableData() {
+        document.getElementById('loadingStatus').style.display = "block";
+        try {
+            const res = await fetch(`${API_URL}?limit=30&password=${encodeURIComponent(SITE_PASSWORD)}&_ts=${Date.now()}`, { cache: "no-store" });
+            const result = await res.json();
+            if (result && result.error) { alert("❌ " + result.error); document.getElementById('loadingStatus').style.display = "none"; return; }
+            customerData = result;
+            renderTable();
+        } catch (err) {
+            console.error(err);
+        }
+        document.getElementById('loadingStatus').style.display = "none";
+    }
+
+    // ⚡ መብረቅ ፍለጋ (Server-Side Search)፦ ጽፈህ ስትፈልግ ብቻ ሺቱ ላይ ፈልጎ ያመጣል
+    async function searchCustomerServer() {
+        let query = document.getElementById('searchInput').value.trim();
+        if(query === "") return alert("እባክዎ መጀመሪያ መፈለጊያ ሳጥኑ ላይ ጽሑፍ ያስገቡ!");
+
+        document.getElementById('loadingStatus').style.display = "block";
+        tableBody.innerHTML = "";
+        
+        try {
+            const res = await fetch(`${API_URL}?search=${encodeURIComponent(query)}&password=${encodeURIComponent(SITE_PASSWORD)}&_ts=${Date.now()}`, { cache: "no-store" });
+            customerData = await res.json();
+
+            if (customerData && customerData.error) {
+                alert("❌ " + customerData.error);
+                document.getElementById('loadingStatus').style.display = "none";
+                return;
+            }
+
+            if(customerData.length === 0) {
+                document.getElementById('noResult').style.display = "block";
+                document.getElementById('recordCount').innerText = `የተገኙ መረጃዎች፦ 0`;
+            } else {
+                document.getElementById('noResult').style.display = "none";
+                renderTable();
+            }
+        } catch (err) {
+            console.error(err);
+            alert("ፍለጋው አልተሳካም፣ እባክዎ እንደገና ይሞክሩ።");
+        }
+        document.getElementById('loadingStatus').style.display = "none";
+    }
+
+    function clearSearch() {
+        document.getElementById('searchInput').value = "";
+        document.getElementById('noResult').style.display = "none";
+        loadTableData();
+    }
+
+    function renderTable() {
+        tableBody.innerHTML = "";
+        document.getElementById('recordCount').innerText = `የተገኙ መረጃዎች፦ ${customerData.length}`;
+        
+        customerData.forEach((customer, index) => {
+            // ⚡ FIX: Use the exact row_num from the server. 
+            let rowId = customer.row_num; 
+            let row = `<tr>
+                <td>${customer.order_no || ''}</td>
+                <td><b>${customer.name}</b></td>
+                <td>${customer.service_no || ''}</td>
+                <td>${customer.msag_dislam || ''}</td>
+                <td>${customer.wan_ip || ''}</td>
+                <td>${customer.vlan || ''}</td>
+                <td>${customer.lan_ip || ''}</td>
+                <td>${customer.public_ip || ''}</td>
+                <td><b>${customer.terminal_box || ''}</b></td>
+                <td>${customer.port || ''}</td>
+                <td>${customer.completed_by || ''}</td>
+                <td>${customer.completed_date || ''}</td>
+                <td class="msg-text">${customer.remark || ''}</td>
+                <td><b>${customer.phone_number || ''}</b></td>
+                <td>
+                    <div class="dropdown">
+                        <button onclick="toggleMenu(event, ${index})" class="dropbtn">☰</button>
+                        <div id="myDropdown-${index}" class="dropdown-content">
+                            <button class="btn-edit-opt" onclick="openEditModal(${index})">✏️ አስተካክል</button>
+                            <button class="btn-delete-opt" onclick="deleteCustomer(${rowId}, ${index})">🗑️ ሰርዝ</button>
+                        </div>
+                    </div>
+                </td>
+            </tr>`;
+            tableBody.innerHTML += row;
+        });
+    }
+
+    function openEditModal(index) {
+        let customer = customerData[index];
+        document.getElementById('editRowNum').value = customer.row_num;
+        document.getElementById('editOrderNo').value = customer.order_no || '';
+        document.getElementById('editName').value = customer.name || '';
+        document.getElementById('editService').value = customer.service_no || '';
+        document.getElementById('editMsag').value = customer.msag_dislam || '';
+        document.getElementById('editWanIp').value = customer.wan_ip || '';
+        document.getElementById('editVlan').value = customer.vlan || '';
+        document.getElementById('editLanIp').value = customer.lan_ip || '';
+        document.getElementById('editPublicIp').value = customer.public_ip || '';
+        document.getElementById('editTerminal').value = customer.terminal_box || '';
+        document.getElementById('editPort').value = customer.port || '';
+        document.getElementById('editCompletedBy').value = customer.completed_by || '';
+        document.getElementById('editCompletedDate').value = customer.completed_date || '';
+        document.getElementById('editRemark').value = customer.remark || '';
+        document.getElementById('editPhone').value = customer.phone_number || '';
+        
+        document.getElementById('editModal').style.display = "block";
+    }
+
+    function closeEditModal() { document.getElementById('editModal').style.display = "none"; }
+
+    function saveCustomerEdit() {
+        let rowNum = document.getElementById('editRowNum').value;
+        let name = document.getElementById('editName').value.trim();
+        if (name === "") return alert("ስም ባዶ መሆን አይችልም!");
+
+        let updatedCustomer = {
+            action: "edit",
+            password: SITE_PASSWORD,
+            row_num: rowNum,
+            order_no: document.getElementById('editOrderNo').value.trim(),
+            name: name,
+            service_no: document.getElementById('editService').value.trim(),
+            msag_dislam: document.getElementById('editMsag').value.trim(),
+            wan_ip: document.getElementById('editWanIp').value.trim(),
+            vlan: document.getElementById('editVlan').value.trim(),
+            lan_ip: document.getElementById('editLanIp').value.trim(),
+            public_ip: document.getElementById('editPublicIp').value.trim(),
+            terminal_box: document.getElementById('editTerminal').value.trim(),
+            port: document.getElementById('editPort').value.trim(),
+            completed_by: document.getElementById('editCompletedBy').value.trim(),
+            completed_date: document.getElementById('editCompletedDate').value.trim(),
+            remark: document.getElementById('editRemark').value.trim(),
+            phone_number: document.getElementById('editPhone').value.trim()
+        };
+
+        let idx = customerData.findIndex(c => c.row_num == rowNum);
+        if(idx !== -1) { customerData[idx] = updatedCustomer; renderTable(); }
+        
+        closeEditModal();
+        document.getElementById('loadingStatus').style.display = "block";
+
+        fetch(API_URL, { method: "POST", body: JSON.stringify(updatedCustomer) })
+            .then(res => res.json())
+            .then(result => {
+                if (result && result.status === "success") {
+                    alert("መረጃው በተሳካ ሁኔታ ተስተካክሏል!");
+                } else {
+                    alert("❌ ስሕተት፦ " + (result && result.message ? result.message : "ለውጡ ኣይተመዝገበን"));
+                }
+                loadTableData();
+            })
+            .catch(err => {
+                console.error("Error updating data:", err);
+                alert("❌ ለውጡ ናብ ሰርቨር ኣይበጽሐን፣ እባክዎ ኢንተርኔትዎን ኣረጋግጹ እሞ እንደገና ይሞክሩ።");
+                loadTableData();
+            });
+    }
+
+    function addCustomer() {
+        let name = document.getElementById('newName').value.trim();
+        if (name === "") return alert("በጃኻ ስም ዓሚል የእቱ!");
+
+        let newCustomer = {
+            order_no: document.getElementById('newOrderNo').value.trim(),
+            name: name,
+            service_no: document.getElementById('newService').value.trim(),
+            msag_dislam: document.getElementById('newMsag').value.trim(),
+            wan_ip: document.getElementById('newWanIp').value.trim(),
+            vlan: document.getElementById('newVlan').value.trim(),
+            lan_ip: document.getElementById('newLanIp').value.trim(),
+            public_ip: document.getElementById('newPublicIp').value.trim(),
+            terminal_box: document.getElementById('newTerminal').value.trim(),
+            port: document.getElementById('newPort').value.trim(),
+            completed_by: document.getElementById('newCompletedBy').value.trim(),
+            completed_date: document.getElementById('newCompletedDate').value.trim(),
+            remark: document.getElementById('newRemark').value.trim(),
+            phone_number: document.getElementById('newPhone').value.trim()
+        };
+
+        customerData.unshift(newCustomer);
+        renderTable();
+
+        ['newOrderNo','newName','newService','newMsag','newWanIp','newVlan','newLanIp','newPublicIp','newTerminal','newPort','newCompletedBy','newCompletedDate','newRemark','newPhone'].forEach(id => document.getElementById(id).value = "");
+
+        let payload = { action: "add", password: SITE_PASSWORD, ...newCustomer };
+        fetch(API_URL, { method: "POST", body: JSON.stringify(payload) })
+            .then(res => res.json())
+            .then(result => {
+                if (result && result.status === "success") {
+                    alert("ደንበኛ በስኬት ተመዝግቧል!");
+                } else {
+                    alert("❌ ስሕተት፦ " + (result && result.message ? result.message : "ኣይተመዝገበን"));
+                }
+                loadTableData();
+            })
+            .catch(err => {
+                console.error("Error sending data:", err);
+                alert("❌ ናብ ሰርቨር ኣይበጽሐን፣ እባክዎ እንደገና ይሞክሩ።");
+                loadTableData();
+            });
+    }
+
+    function addBulkCustomers() {
+        let text = document.getElementById('bulkInput').value.trim();
+        if (text === "") return alert("በጃኻ ኮፒ ዝገበርካዮ ዳታ ኣእቱ!");
+
+        let lines = text.split('\n');
+        let bulkData = [];
+
+        lines.forEach(line => {
+            if (line.trim() === "") return;
+            let cols = line.split('\t');
+            if (cols.length < 2) cols = line.split(',');
+
+            if (cols[1] && cols[1].trim() !== "") {
+                bulkData.push({
+                    order_no: cols[0] ? cols[0].trim() : "",
+                    name: cols[1] ? cols[1].trim() : "",
+                    service_no: cols[2] ? cols[2].trim() : "",
+                    msag_dislam: cols[3] ? cols[3].trim() : "",
+                    wan_ip: cols[4] ? cols[4].trim() : "",
+                    vlan: cols[5] ? cols[5].trim() : "",
+                    lan_ip: cols[6] ? cols[6].trim() : "",
+                    public_ip: cols[7] ? cols[7].trim() : "",
+                    terminal_box: cols[8] ? cols[8].trim() : "",
+                    port: cols[9] ? cols[9].trim() : "",
+                    completed_by: cols[10] ? cols[10].trim() : "",
+                    completed_date: cols[11] ? cols[11].trim() : "",
+                    remark: cols[12] ? cols[12].trim() : "",
+                    phone_number: cols[13] ? cols[13].trim() : ""
+                });
+            }
+        });
+
+        if (bulkData.length === 0) return alert("❌ ምንም ትክክለኛ መረጃ አላገኘሁም!");
+
+        document.getElementById('loadingStatus').style.display = "block";
+        document.getElementById('bulkInput').value = "";
+
+        let payload = { action: "bulk_add", password: SITE_PASSWORD, data: bulkData };
+        fetch(API_URL, { method: "POST", body: JSON.stringify(payload) })
+            .then(res => res.json())
+            .then(result => {
+                if (result && result.status === "success") {
+                    alert(`✅ ${bulkData.length} ደንበኞች በጅምላ በተሳካ ሁኔታ ተመዝግበዋል!`);
+                } else {
+                    alert("❌ ስህተት፦ " + (result && result.message ? result.message : "አልተመዘገበም"));
+                }
+                loadTableData();
+            })
+            .catch(err => {
+                console.error("Bulk upload error:", err);
+                alert("❌ ወደ ሰርቨር መላክ አልተቻለም። እባክዎ እንደገና ይሞክሩ።");
+                loadTableData();
+            });
+    }
+
+    function deleteCustomer(rowNum, index) {
+        let managerPw = prompt("🗑️ ይህንን ደንበኛ ለመሰረዝ የሃላፊ (Manager) ፓስወርድ ያስገቡ፦");
+        if (managerPw === null) return; 
+
+        if (managerPw !== MANAGER_PASSWORD) {
+            return alert("❌ የተሳሳተ የሃላፊ ፓስወርድ ነው! መሰረዝ አይችሉም።");
+        }
+
+        if (!confirm("⚠️ እርግጠኛ ነዎት ይህንን ደንበኛ ሙሉ በሙሉ መሰረዝ ይፈልጋሉ?")) return;
+
+        customerData.splice(index, 1);
+        renderTable();
+
+        document.getElementById('loadingStatus').style.display = "block";
+
+        let payload = { action: "delete", password: SITE_PASSWORD, row_num: rowNum };
+        fetch(API_URL, { method: "POST", body: JSON.stringify(payload) })
+            .then(res => res.json())
+            .then(result => {
+                if (result && result.status === "success") {
+                    alert("ደንበኛው በተሳካ ሁኔታ ተሰርዟል!");
+                } else {
+                    alert("❌ ስሕተት፦ " + (result && result.message ? result.message : "አልተሰረዘም"));
+                }
+                loadTableData();
+            })
+            .catch(err => {
+                console.error("Error deleting data:", err);
+                alert("❌ መሰረዙ በሰርቨር ላይ አልተሳካም። እንደገና ይሞክሩ።");
+                loadTableData();
+            });
+    }
+
+    function toggleMenu(event, index) {
+        event.stopPropagation();
+        const dropdowns = document.getElementsByClassName("dropdown-content");
+        for (let i = 0; i < dropdowns.length; i++) {
+            if (i !== index) dropdowns[i].classList.remove('show');
+        }
+        document.getElementById(`myDropdown-${index}`).classList.toggle("show");
+    }
+
+    window.onclick = function(event) {
+        if (!event.target.matches('.dropbtn')) {
+            const dropdowns = document.getElementsByClassName("dropdown-content");
+            for (let i = 0; i < dropdowns.length; i++) {
+                if (dropdowns[i].classList.contains('show')) {
+                    dropdowns[i].classList.remove('show');
+                }
+            }
+        }
+    }
+</script>
+</body>
+</html>
